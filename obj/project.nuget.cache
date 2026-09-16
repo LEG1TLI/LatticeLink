@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "S1kKL7KrTA4=",
+  "success": true,
+  "projectFilePath": "/home/leg1tli/Projects/school/school/school.csproj",
+  "expectedPackageFiles": [
+    "/home/leg1tli/.nuget/packages/microsoft.aspnetcore.app.ref/10.0.12/microsoft.aspnetcore.app.ref.10.0.12.nupkg.sha512"
+  ],
+  "logs": []
+}

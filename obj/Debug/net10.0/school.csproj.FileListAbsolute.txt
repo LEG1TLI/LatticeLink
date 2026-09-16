@@ -1,0 +1,14 @@
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.GeneratedMSBuildEditorConfig.editorconfig
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.AssemblyInfoInputs.cache
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.AssemblyInfo.cs
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.csproj.CoreCompileInputs.cache
+/home/leg1tli/Projects/school/school/bin/Debug/net10.0/school
+/home/leg1tli/Projects/school/school/bin/Debug/net10.0/school.deps.json
+/home/leg1tli/Projects/school/school/bin/Debug/net10.0/school.runtimeconfig.json
+/home/leg1tli/Projects/school/school/bin/Debug/net10.0/school.dll
+/home/leg1tli/Projects/school/school/bin/Debug/net10.0/school.pdb
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.dll
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/refint/school.dll
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.pdb
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/school.genruntimeconfig.cache
+/home/leg1tli/Projects/school/school/obj/Debug/net10.0/ref/school.dll
