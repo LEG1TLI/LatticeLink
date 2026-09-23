@@ -1,24 +1,29 @@
-﻿using System;
-using System.Net;
-using System.Net.Sockets;
-using System.Threading;
+﻿using school.Networking;
 
 class TCP_Socket_Relay
 {
-    static void Main(string[] args)
+    static async Task Main(string[] args)
     {
-        int buffer_size = 1024;
+        RelayConfig Config = RelayConfig.PromptFromConsole();
+        using var cts = new CancellationTokenSource();
 
-        Console.Write("Enter the port to send outgoing connections on (default:5000)");
-        string? localport_input = Console.ReadLine();
-        int local_port = string.IsNullOrEmpty(localport_input) ? 5000 : int.Parse(localport_input);
+        var receiver = new TcpReceiver(Config.LocalPort);
+        receiver.MessageReceived += msg => Console.WriteLine($"[{msg.Sender} @ {msg.Timestamp:T}] {msg.Text}");
+        _ = receiver.StartAsync(cts.Token);
 
-        Console.Write("Enter the port to listen on for incoming connections (default 9443) ");
-        string? remoteport_input = Console.ReadLine();
-        int remote_port = string.IsNullOrEmpty(remoteport_input) ? 9443 : int.Parse(remoteport_input);
+        using var sender = new TcpSender(Config.RemoteAddress, Config.RemotePort);
+        await sender.ConnectAsync(cts.Token);
 
-        Console.Write("Enter the IP address of the remote machine to listen to (Default localhost) ");
-        string? remote_ip_input = Console.ReadLine();
-        string remote_ip = string.IsNullOrEmpty(remote_ip_input) ? "localhost" : remote_ip_input;
+        Console.WriteLine("Connected. Type a message and press Enter to send (Ctrl + C to quit.)");
+        while (true)
+        {
+            string? line = Console.ReadLine();
+            if (line is null) break;
+
+            var message= new Message { Sender = Environment.MachineName, Text = line };
+            await sender.SendAsync(message, cts.Token);
+        }
+
+        cts.Cancel();
     }
 }
