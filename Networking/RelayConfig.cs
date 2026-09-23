@@ -2,7 +2,7 @@ namespace school.Networking;
 
 public sealed class RelayConfig
 {
-    public int Localport{get; init;}
+    public int LocalPort{get; init;}
     public int RemotePort{get;init;}
     public string RemoteAddress{get; init;} = "localhost";
 
@@ -19,8 +19,10 @@ public sealed class RelayConfig
 
         return new RelayConfig
         {
-            Localport = string.IsNullOrEmpty(localinput) ? 5000
-        }
+            LocalPort = string.IsNullOrEmpty(localinput) ? 5000 : int.Parse(localinput),
+            RemotePort = string.IsNullOrEmpty(remoteinput) ? 9443 : int.Parse(remoteinput),
+            RemoteAddress = string.IsNullOrEmpty(remoteaddressinput) ? "localhost" : remoteaddressinput
+        };
     }
 
 }
