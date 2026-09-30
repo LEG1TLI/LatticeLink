@@ -7,6 +7,12 @@ class TCP_Socket_Relay
         RelayConfig Config = RelayConfig.PromptFromConsole();
         using var cts = new CancellationTokenSource();
 
+        Console.CancelKeyPress += (_, e) =>
+        {
+            e.Cancel = true;
+            cts.Cancel();
+        };
+
         var receiver = new TcpReceiver(Config.LocalPort);
         receiver.MessageReceived += msg => Console.WriteLine($"[{msg.Sender} @ {msg.Timestamp:T}] {msg.Text}");
         _ = receiver.StartAsync(cts.Token);
@@ -15,15 +21,58 @@ class TCP_Socket_Relay
         await sender.ConnectAsync(cts.Token);
 
         Console.WriteLine("Connected. Type a message and press Enter to send (Ctrl + C to quit.)");
-        while (true)
+        try
         {
-            string? line = Console.ReadLine();
-            if (line is null) break;
+            while (!cts.IsCancellationRequested)
+            {
+                string? line = await ReadLineAsync(cts.Token);
+                if (line is null) break;
 
-            var message= new Message { Sender = Environment.MachineName, Text = line };
-            await sender.SendAsync(message, cts.Token);
+                var message = new Message { Sender = Environment.MachineName, Text = line};
+                await sender.SendAsync(message, cts.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            //this part is triggered by a ctrl = c keypress
         }
 
+        Console.WriteLine("Cancelled. Exiting...");
         cts.Cancel();
+    }
+
+    private static async Task ConnectWithRetryAsync(TcpSender sender, CancellationToken ct)
+    {
+        int attempt = 0;
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await sender.ConnectAsync(ct);
+                return;
+            }
+            catch (Exception ex) when (ex is System.Net.Sockets.SocketException or OperationCanceledException)
+            {
+                attempt++;
+                Console.WriteLine($"Connection attempt {attempt} failed ({ex.Message}). Retrying in 2s...");
+                await Task.Delay(TimeSpan.FromSeconds(2), ct);
+            }
+        }
+        ct.ThrowIfCancellationRequested();
+    }
+
+    /* Console.ReadLine() does not support cancellation,
+    run on backhround thread and race against cancellation
+    token. */
+
+    private static async Task<string?> ReadLineAsync(CancellationToken ct)
+    {
+        Task<string?> readTask = Task.Run(Console.ReadLine, ct);
+        Task completed = await Task.WhenAny(readTask, Task.Delay(Timeout.Infinite, ct));
+        if (completed != readTask)
+        {
+            ct.ThrowIfCancellationRequested();
+        }
+        return await readTask;
     }
 }
