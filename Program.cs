@@ -15,10 +15,10 @@ class TCP_Socket_Relay
 
         var receiver = new TcpReceiver(Config.LocalPort);
         receiver.MessageReceived += msg => Console.WriteLine($"[{msg.Sender} @ {msg.Timestamp:T}] {msg.Text}");
-        _ = receiver.StartAsync(cts.Token);
+        Task receiverTask = receiver.StartAsync(cts.Token);
 
         using var sender = new TcpSender(Config.RemoteAddress, Config.RemotePort);
-        await sender.ConnectAsync(cts.Token);
+        await ConnectWithRetryAsync(sender, cts.Token);
 
         Console.WriteLine("Connected. Type a message and press Enter to send (Ctrl + C to quit.)");
         try
@@ -39,6 +39,16 @@ class TCP_Socket_Relay
 
         Console.WriteLine("Cancelled. Exiting...");
         cts.Cancel();
+
+        try
+        {
+            await receiverTask.WaitAsync(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception ex) when (ex is TimeoutException or OperationCanceledException)
+        {
+            Console.WriteLine("Cancelled before connection completed. Exiting...");
+            return;
+        }
     }
 
     private static async Task ConnectWithRetryAsync(TcpSender sender, CancellationToken ct)
