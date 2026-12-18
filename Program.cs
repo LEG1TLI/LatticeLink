@@ -17,10 +17,10 @@ class TCP_Socket_Relay
         receiver.MessageReceived += msg => Console.WriteLine($"[{msg.Sender} @ {msg.Timestamp:T}] {msg.Text}");
         Task receiverTask = receiver.StartAsync(cts.Token);
 
-        using var sender = new TcpSender(Config.RemoteAddress, Config.RemotePort);
+        using var sender = new TcpSender(Config.RemoteAddress, Config.RemotePort, Config.Algorithm);
         await ConnectWithRetryAsync(sender, cts.Token);
 
-        Console.WriteLine("Connected. Type a message and press Enter to send (Ctrl + C to quit.)");
+        Console.WriteLine($"Connected via {sender.ProtectionName} (handshake {sender.HandshakeDuration.TotalMilliseconds:F1} ms), Type a message and press Enter to send (Ctrl + c to quit.)");
         try
         {
             while (!cts.IsCancellationRequested)
@@ -61,7 +61,7 @@ class TCP_Socket_Relay
                 await sender.ConnectAsync(ct);
                 return;
             }
-            catch (Exception ex) when (ex is System.Net.Sockets.SocketException or OperationCanceledException)
+            catch (Exception ex) when (ex is System.Net.Sockets.SocketException or OperationCanceledException or IOException)
             {
                 attempt++;
                 Console.WriteLine($"Connection attempt {attempt} failed ({ex.Message}). Retrying in 2s...");
