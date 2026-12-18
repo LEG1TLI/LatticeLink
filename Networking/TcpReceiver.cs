@@ -36,6 +36,7 @@ public sealed class TcpReceiver
         using (client)
         using (NetworkStream stream = client.GetStream())
         {
+            //try-catch block in order to avoid a silent frame killing the connection
             try
             {
                 IMessageProtector protector = await Handshake.RespondAsync(stream, cancellationToken);
