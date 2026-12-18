@@ -1,3 +1,5 @@
+using school.Crypto;
+
 namespace school.Networking;
 
 public sealed class RelayConfig
@@ -5,6 +7,7 @@ public sealed class RelayConfig
     public int LocalPort{get; init;}
     public int RemotePort{get;init;}
     public string RemoteAddress{get; init;} = "localhost";
+    public KeyExchangeAlgorithm Algorithm { get; init; }
 
     public static RelayConfig PromptFromConsole()
     {
