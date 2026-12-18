@@ -1,4 +1,6 @@
 using System.Net.Sockets;
+using System.Security.Cryptography;
+using school.Crypto;
 
 namespace school.Networking;
 
@@ -34,16 +36,26 @@ public sealed class TcpReceiver
         using (client)
         using (NetworkStream stream = client.GetStream())
         {
-            byte[] lengthBuffer = new byte[4];
-            while (!cancellationToken.IsCancellationRequested)
+            try
             {
-                if (!await ReadExactAsync(stream, lengthBuffer, cancellationToken)) break;
-                int length = BitConverter.ToInt32(lengthBuffer);
+                IMessageProtector protector = await Handshake.RespondAsync(stream, cancellationToken);
+                Console.WriteLine($"[incoming connection: {protector.Name}]");
 
-                byte[] payload = new byte[length];
-                if (!await ReadExactAsync(stream, payload, cancellationToken)) break;
-
-                MessageReceived?.Invoke(Message.Deserialize(payload));
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    byte[]? frame = await FrameIO.ReadAsync(stream, cancellationToken);
+                    if (frame is null) break;
+                    MessageReceived?.Invoke(Message.Deserialize(protector.Unprotect(frame)));
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                Console.WriteLine("cancelled.");
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException
+                                           or CryptographicException or NotSupportedException)
+            {
+                Console.WriteLine($"[connection dropped: {ex.Message}]");
             }
         }
     }
