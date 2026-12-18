@@ -28,4 +28,28 @@ public sealed class RelayConfig
         };
     }
 
+    private static KeyExchangeAlgorithm PromptAlgorithm()
+    {
+        while (true)
+        {
+            Console.WriteLine("Select encryption:");
+            Console.WriteLine(" 1) None (plaintext)");
+            Console.WriteLine(" 2) ECDH P-256 + AES-256-GCM");
+            Console.WriteLine(Handshake.IsSupported(KeyExchangeAlgorithm.MlKem768)
+                ? " 3) ML-KEM-768 + AES-256-GCM (post-quantum)"
+                : " 3) ML-KEM-768 (NOT SUPPORTED ON THIS MACHINE)");
+            Console.Write("Choice: ");
+
+            var choice = Console.ReadLine()?.Trim() switch
+            {
+                "1" => KeyExchangeAlgorithm.None,
+                "2" => KeyExchangeAlgorithm.EcdhP256,
+                "3" => KeyExchangeAlgorithm.MlKem768,
+                _ => (KeyExchangeAlgorithm?)null
+            };
+            if (choice is { } algorithm && Handshake.IsSupported(algorithm))
+            Console.WriteLine("Invalid or unsupported choice.");
+        }
+    }
+
 }
